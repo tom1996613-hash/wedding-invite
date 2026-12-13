@@ -584,19 +584,16 @@
       from { opacity: 0; transform: translateY(10px); }
       to { opacity: 1; transform: translateY(0); }
     }
-    .success-img-wrap {
-      width: 140px;
-      height: 140px;
+   .success-img-wrap {
+      width: 100%;
+      max-width: 320px; /* 可按需要調整圖片最大寬度 */
       margin: 0 auto 18px;
-      border-radius: 50%;
+      border-radius: 10px; /* 改為微圓角；如想完全直角可改為 0 */
       overflow: hidden;
-      box-shadow: 0 4px 15px rgba(179, 139, 89, 0.2);
-      border: 2px solid var(--gold);
     }
     .success-img-wrap img {
       width: 100%;
-      height: 100%;
-      object-fit: cover;
+      height: auto; /* 依原圖比例完整顯示，不裁切 */
       display: block;
     }
     .success-box h3 {
