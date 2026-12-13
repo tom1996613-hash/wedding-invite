@@ -620,23 +620,105 @@
       margin-top: 15px;
     }
 
-    /* No.06 Gallery */
-    .gallery-placeholder {
-      background: #faf8f5;
-      border: 1px dashed var(--border);
+    /* No.06 Pre-Wedding 相集（含防下載保護） */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .gallery-item {
+      position: relative;
       border-radius: 8px;
-      padding: 40px 20px;
-      text-align: center;
-      color: var(--text-muted);
+      overflow: hidden;
+      aspect-ratio: 3 / 4;
+      background: #faf8f5;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
     }
-    .gallery-placeholder-icon {
-      font-size: 1.8rem;
-      margin-bottom: 10px;
-      opacity: 0.7;
+    .gallery-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      pointer-events: none;
+      -webkit-user-drag: none;
+      transition: transform 0.35s ease;
     }
-    .gallery-placeholder p {
-      font-size: 0.95rem;
-      letter-spacing: 1px;
+    .gallery-item:hover img {
+      transform: scale(1.03);
+    }
+    .gallery-shield {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      background: transparent;
+    }
+
+    /* 點擊放大 Lightbox */
+    .lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(20, 17, 15, 0.92);
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+    .lightbox.active {
+      display: flex;
+    }
+    .lightbox-img-wrap {
+      position: relative;
+      max-width: 92vw;
+      max-height: 82vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .lightbox-img-wrap img {
+      max-width: 100%;
+      max-height: 82vh;
+      border-radius: 6px;
+      object-fit: contain;
+      pointer-events: none;
+      -webkit-user-drag: none;
+    }
+    .lightbox-close,
+    .lightbox-nav {
+      position: fixed;
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      font-size: 1.2rem;
+      cursor: pointer;
+      z-index: 10001;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .lightbox-close { top: 18px; right: 18px; }
+    .lightbox-prev { left: 14px; top: 50%; transform: translateY(-50%); }
+    .lightbox-next { right: 14px; top: 50%; transform: translateY(-50%); }
+    .lightbox-counter {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: rgba(255, 255, 255, 0.8);
+      font-family: var(--font-en);
+      font-size: 0.9rem;
+      letter-spacing: 2px;
+      z-index: 10001;
     }
 
     /* Footer */
@@ -663,6 +745,21 @@
       font-weight: 600;
       color: var(--primary);
       letter-spacing: 1px;
+    }
+    .footer-thanks-img-wrap {
+      max-width: 420px;
+      margin: 0 auto;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+      border: 1px solid var(--border);
+      animation: fadeIn 0.6s ease forwards;
+    }
+    .footer-thanks-img-wrap img {
+      width: 100%;
+      height: auto;
+      display: block;
+      object-fit: cover;
     }
   </style>
 </head>
@@ -1052,26 +1149,43 @@
       </div>
     </section>
 
-    <!-- No.06 婚紗相集 -->
+    <!-- No.06 Pre-Wedding 相集 -->
     <section class="section" id="gallery">
       <div class="sec-head">
         <p class="sec-no">No.06</p>
-        <p class="sec-en-label">The Gallery</p>
-        <h2 class="section-title">婚紗相集</h2>
+        <p class="sec-en-label">Pre-Wedding Gallery</p>
+        <h2 class="section-title">Pre-Wedding 相集</h2>
       </div>
 
-      <div class="gallery-placeholder">
-        <div class="gallery-placeholder-icon">📷</div>
-        <p>相片預備中，敬請期待</p>
-      </div>
+      <div class="gallery-grid" id="galleryGrid"></div>
     </section>
+
+    <!-- 相片放大檢視視窗 -->
+    <div class="lightbox" id="lightbox" aria-hidden="true">
+      <button type="button" class="lightbox-close" id="lightboxClose" aria-label="關閉">&times;</button>
+      <button type="button" class="lightbox-nav lightbox-prev" id="lightboxPrev" aria-label="上一張">&#8249;</button>
+      <div class="lightbox-img-wrap">
+        <img id="lightboxImg" src="" alt="Pre-Wedding Photo">
+        <div class="gallery-shield"></div>
+      </div>
+      <button type="button" class="lightbox-nav lightbox-next" id="lightboxNext" aria-label="下一張">&#8250;</button>
+      <div class="lightbox-counter" id="lightboxCounter"></div>
+    </div>
   </main>
 
   <!-- ⑦ Footer 結尾致謝 -->
   <footer>
-    <p class="footer-fin">— See You Soon —</p>
-    <p class="footer-message">謝謝您把這一天留給我們，期待與您見面。</p>
-    <p class="footer-names">梁曦日・李翠君 敬上</p>
+    <!-- 未提交回覆時顯示 -->
+    <div id="footerDefault">
+      <p class="footer-fin">— See You Soon —</p>
+      <p class="footer-message">謝謝您把這一天留給我們，期待與您見面。</p>
+      <p class="footer-names">梁曦日・李翠君 敬上</p>
+    </div>
+
+    <!-- 提交回覆後切換為圖片（請將圖片放至 ./images/footer_thanks.jpg） -->
+    <div id="footerSubmitted" class="footer-thanks-img-wrap" style="display: none;">
+      <img src="./images/footer_thanks.jpg" alt="謝謝您的回覆">
+    </div>
   </footer>
 </div>
 
@@ -1083,13 +1197,13 @@
   const weddingDate = new Date(2027, 2, 13, 11, 0, 0).getTime();
 
   // ==========================================
-  // 🏥 東華 PHYSIO 同事專屬名單 (共 29 位)
+  // 🏥 東華 PHYSIO 同事專屬名單
   // ==========================================
   const PHYSIO_COLLEAGUES = [
     "Mary", "Irene", "May", "Mandy", "KK", "Marcus", "Felix", "Akko",
     "Cherrie", "Leo", "Leuk", "Jessica", "Hazel", "Tiffany", "Jackson",
     "Happy", "YAN", "欣", "Carman", "三妹", "微", "清", "MEIMEI",
-    "LIAN", "JENNY", "雪", "錦", "鈴", "凌","Kenny"
+    "LIAN", "JENNY", "雪", "錦", "鈴", "凌", "Kenny"
   ];
 
   function checkPhysioColleague(name) {
@@ -1121,13 +1235,9 @@
     const accessibilityText = document.getElementById('accessibilityText');
 
     if (isExcluded) {
-      // 隱藏 No.02 證婚小禮堂卡片
       if (ceremonyVenueCard) ceremonyVenueCard.style.display = 'none';
-      // 隱藏 No.04 證婚小提醒
       if (ceremonyNoticeItem) ceremonyNoticeItem.style.display = 'none';
-      // 隱藏 No.05 RSVP 證婚出席題目
       if (ceremonyFormGroup) ceremonyFormGroup.style.display = 'none';
-      // 修改無障礙文字，移除「證婚」字眼
       if (accessibilityText) {
         accessibilityText.textContent = '午宴場地設有無障礙通道與設施。如長輩或親友有特定路線指引需求，歡迎隨時聯絡我們，我們會預先提供詳細路線。';
       }
@@ -1164,7 +1274,6 @@
     nameInput.classList.add('input-locked');
     checkPhysioColleague(guestName);
 
-    // 向 Apps Script 查詢是否不邀請觀禮
     fetch(`${SCRIPT_URL}?to=${encodeURIComponent(guestName)}`)
       .then(res => res.json())
       .then(data => {
@@ -1189,7 +1298,7 @@
     if (distance > 0) {
       document.getElementById('days').innerText = String(Math.floor(distance / (1000 * 60 * 60 * 24))).padStart(2, '0');
       document.getElementById('hours').innerText = String(Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60))).padStart(2, '0');
-      document.getElementById('mins').innerText = String(Math.floor((distance % (1000 * 60)) / (1000 * 60))).padStart(2, '0');
+      document.getElementById('mins').innerText = String(Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60))).padStart(2, '0');
       document.getElementById('secs').innerText = String(Math.floor((distance % (1000 * 60)) / 1000)).padStart(2, '0');
     }
   }
@@ -1284,7 +1393,6 @@
 
     const cleanPhone = String(form.phone.value || '').trim();
 
-    // 如果該賓客被排除觀禮，ceremony 欄位自動記錄為空值或不出席，避免錯誤寫入
     let ceremonyValue = '';
     if (isAttending) {
       ceremonyValue = (!isExcludedFromCeremony && form.ceremony) ? form.ceremony.value : '不出席';
@@ -1312,6 +1420,13 @@
     .then(() => {
       form.style.display = 'none';
       successBox.style.display = 'block';
+
+      // 提交成功後，將結尾致謝切換為圖片
+      const footerDefault = document.getElementById('footerDefault');
+      const footerSubmitted = document.getElementById('footerSubmitted');
+      if (footerDefault) footerDefault.style.display = 'none';
+      if (footerSubmitted) footerSubmitted.style.display = 'block';
+
       successBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
     })
     .catch(err => {
@@ -1319,6 +1434,75 @@
       submitBtn.disabled = false;
       submitBtn.innerText = "確認送出回覆";
     });
+  });
+
+  // 10. Pre-Wedding 相集渲染、點擊放大及防下載保護
+  const PREWEDDING_PHOTOS = [
+    "./images/pw_01.jpg",
+    "./images/pw_02.jpg",
+    "./images/pw_03.jpg",
+    "./images/pw_04.jpg"
+    // 請依實際上載的檔名修改或增減
+  ];
+
+  const galleryGrid = document.getElementById('galleryGrid');
+  const lightbox = document.getElementById('lightbox');
+  const lightboxImg = document.getElementById('lightboxImg');
+  const lightboxCounter = document.getElementById('lightboxCounter');
+  let currentPhotoIndex = 0;
+
+  if (galleryGrid && PREWEDDING_PHOTOS.length > 0) {
+    PREWEDDING_PHOTOS.forEach((src, index) => {
+      const item = document.createElement('div');
+      item.className = 'gallery-item';
+      item.innerHTML = `
+        <img src="${src}" alt="Pre-Wedding 相片 ${index + 1}" loading="lazy" draggable="false">
+        <div class="gallery-shield"></div>
+      `;
+      item.addEventListener('click', () => openLightbox(index));
+      galleryGrid.appendChild(item);
+    });
+  }
+
+  function openLightbox(index) {
+    currentPhotoIndex = index;
+    updateLightbox();
+    lightbox.classList.add('active');
+    lightbox.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeLightbox() {
+    lightbox.classList.remove('active');
+    lightbox.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+  }
+
+  function updateLightbox() {
+    lightboxImg.src = PREWEDDING_PHOTOS[currentPhotoIndex];
+    lightboxCounter.textContent = `${currentPhotoIndex + 1} / ${PREWEDDING_PHOTOS.length}`;
+  }
+
+  document.getElementById('lightboxClose').addEventListener('click', closeLightbox);
+  document.getElementById('lightboxPrev').addEventListener('click', (e) => {
+    e.stopPropagation();
+    currentPhotoIndex = (currentPhotoIndex - 1 + PREWEDDING_PHOTOS.length) % PREWEDDING_PHOTOS.length;
+    updateLightbox();
+  });
+  document.getElementById('lightboxNext').addEventListener('click', (e) => {
+    e.stopPropagation();
+    currentPhotoIndex = (currentPhotoIndex + 1) % PREWEDDING_PHOTOS.length;
+    updateLightbox();
+  });
+  lightbox.addEventListener('click', (e) => {
+    if (e.target === lightbox) closeLightbox();
+  });
+
+  // 禁止在相集與放大視窗使用右鍵及拖曳圖片
+  [galleryGrid, lightbox].forEach(el => {
+    if (!el) return;
+    el.addEventListener('contextmenu', e => e.preventDefault());
+    el.addEventListener('dragstart', e => e.preventDefault());
   });
 </script>
 
